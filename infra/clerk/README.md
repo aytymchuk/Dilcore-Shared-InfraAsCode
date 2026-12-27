@@ -41,7 +41,7 @@ clerk api /jwt_templates --app app_3O1ZDyMsg9zNOXSo0i7Jnv0cBhA --instance dev | 
 ```
 
 2. QA: create a separate Clerk application.
-3. Add the secret key of each development instance (`sk_test_...`) as the `CLERK_SECRET_KEY` secret of the matching GitHub environment.
+3. Add the secret key of each development instance (`sk_test_...`) as the `CLERK_SECRET_KEY` secret of the matching GitHub environment. The plan fails if QA gets the Development key.
 
 ## Not Managed by Terraform
 

@@ -1,6 +1,8 @@
 locals {
   api_audience = var.api_audience != "" ? var.api_audience : "https://api.${var.env_name}.dilcore.com"
   oauth_scopes = "openid profile email offline_access"
+
+  development_instance_id = "ins_3O1ZDyZEcFZjvXoOiEo7InBg5BL"
 }
 
 resource "clerk_instance_oauth_application_settings" "this" {
@@ -17,6 +19,14 @@ resource "clerk_instance_oauth_application_settings" "this" {
   client_id_metadata_documents_advertised                        = false
   client_id_metadata_documents_only_allow_pre_registered_clients = false
   client_id_metadata_documents_block_implicitly_allowed_clients  = false
+
+  lifecycle {
+    # Fails the plan, and so every change, when CLERK_SECRET_KEY belongs to the wrong instance.
+    postcondition {
+      condition     = (lower(var.env_name) == "development") == (self.id == local.development_instance_id)
+      error_message = "CLERK_SECRET_KEY of ${var.env_name} points at instance ${self.id}. Only Development uses ${local.development_instance_id}."
+    }
+  }
 }
 
 resource "clerk_instance_organization_settings" "this" {
