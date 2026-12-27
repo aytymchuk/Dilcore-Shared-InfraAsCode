@@ -10,6 +10,10 @@
 [![Auth0 Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-auth0-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-auth0-deploy.yml)
 [![OpenRouter Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-openrouter-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-openrouter-deploy.yml)
 
+**Application Deployments:**
+
+[![Web BFF Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/app-web-bff-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/app-web-bff-deploy.yml)
+
 **Configuration Deployments:**
 
 [![Shared Configuration Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/config-shared-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/config-shared-deploy.yml)
@@ -22,7 +26,7 @@ This repository contains the Infrastructure as Code (IaC) definitions for the Di
 The infrastructure is managed using Terraform and is organized into modular components.
 
 - **[Shared Infrastructure](./infra/shared/)**: This is the base of the infrastructure setup. It contains the foundational components such as the Container App Environment, App Configuration, and Log Analytics Workspace. It must be provisioned before other modules.
-- **[Platform Infrastructure](./infra/platform/)**: This module contains the platform-specific resources, including the main API Container App and Storage Account for Orleans Grains. It has a direct relation to the container app environment provisioned in the shared module.
+- **[Platform Infrastructure](./infra/platform/)**: This module contains the platform-specific resources, including the main API Container App and Storage Account for Orleans Grains. It has a direct relation to the container app environment provisioned in the shared module. It also defines the Container App for the React SPA and its BFF; see [deployment and preconfigured settings](./infra/platform/README.md#web-bff-and-react-spa).
 - **[MongoDB Infrastructure](./infra/mongodb/)**: This module manages the MongoDB Atlas resources, including the Atlas Project and Cluster. It stores the connection string in the shared App Configuration.
 - **[Auth0 Infrastructure](./infra/auth0/)**: This module manages Auth0 authentication resources, including the API Resource Server and OAuth2 clients for the Web App and API Documentation. Auth0 credentials and configuration are stored in App Configuration for use by the Platform API.
 - **[OpenRouter Infrastructure](./infra/open-router-models/)**: This module manages OpenRouter API keys and credit limits for the AI Core project. It provides secure access to external AI models.

@@ -22,3 +22,8 @@ ai_core_container_memory = "1.0Gi"
 web_app_name             = "web-app"
 web_app_container_cpu    = 0.5
 web_app_container_memory = "1.0Gi"
+
+# Web BFF and React SPA
+web_bff_name             = "web-bff"
+web_bff_container_cpu    = 0.5
+web_bff_container_memory = "1.0Gi"
