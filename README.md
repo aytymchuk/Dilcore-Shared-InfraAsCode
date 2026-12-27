@@ -8,6 +8,7 @@
 [![Platform Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-platform-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-platform-deploy.yml)
 [![MongoDB Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-mongodb-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-mongodb-deploy.yml)
 [![Auth0 Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-auth0-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-auth0-deploy.yml)
+[![Clerk Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-clerk-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-clerk-deploy.yml)
 [![OpenRouter Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-openrouter-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-openrouter-deploy.yml)
 
 **Configuration Deployments:**
@@ -25,6 +26,7 @@ The infrastructure is managed using Terraform and is organized into modular comp
 - **[Platform Infrastructure](./infra/platform/)**: This module contains the platform-specific resources, including the main API Container App and Storage Account for Orleans Grains. It has a direct relation to the container app environment provisioned in the shared module. It also defines the Container App for the React SPA and its BFF; see [deployment and preconfigured settings](./infra/platform/README.md#web-spa-bff).
 - **[MongoDB Infrastructure](./infra/mongodb/)**: This module manages the MongoDB Atlas resources, including the Atlas Project and Cluster. It stores the connection string in the shared App Configuration.
 - **[Auth0 Infrastructure](./infra/auth0/)**: This module manages Auth0 authentication resources, including the API Resource Server and OAuth2 clients for the Web App and API Documentation. Auth0 credentials and configuration are stored in App Configuration for use by the Platform API.
+- **[Clerk Infrastructure](./infra/clerk/)**: This module manages the Clerk OAuth settings and the OAuth applications for the BFF and the API documentation. Its outputs are stored in App Configuration; see [manual steps](./infra/clerk/README.md#manual-steps).
 - **[OpenRouter Infrastructure](./infra/open-router-models/)**: This module manages OpenRouter API keys and credit limits for the AI Core project. It provides secure access to external AI models.
 
 ### Infrastructure Overview
