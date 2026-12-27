@@ -246,13 +246,7 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
 
 The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. If a key is missing, the placeholder is left unchanged and the API would trust a literal `$(CLERK_AUTHORITY)`.
 
-Create these App Configuration keys for that environment before the next shared or platform config deploy:
-
-- `CLERK_AUTHORITY`
-- `CLERK_AUDIENCE`
-- `CLERK_API_DOC_CLIENT_ID`
-
-QA needs its own Clerk application and its own three keys. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
+The [Clerk infrastructure module](../infra/clerk/README.md) creates these keys for Development and QA. Apply it before the next shared or platform config deploy. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
 
 Deploy shared config together with platform config. If WebApi is deployed with only `DocsClientId`, the Clerk section exists without `Authority` and `Audience`, and API startup fails.
 
