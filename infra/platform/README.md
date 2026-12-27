@@ -8,7 +8,7 @@ The following resources are provisioned by this module:
 
 - **Resource Group**: A dedicated resource group for platform components.
 - **Container App (API)**: The main API application running in the Container App Environment.
-- **Container App (Web BFF)**: Serves the React SPA and its backend for frontend. See [Web BFF and React SPA](#web-bff-and-react-spa).
+- **Container App (Web SPA BFF)**: Serves the React SPA and its backend for frontend. See [Web SPA BFF](#web-spa-bff).
 - **Storage Account**: Used for grain storage and other data persistence needs.
 - **Role Assignments**:
   - Grants the Container App access to read from App Configuration.
@@ -44,16 +44,16 @@ graph TD
     ContainerApp -.->|Base URL stored in| AppConfig
 ```
 
-## Web BFF and React SPA
+## Web SPA BFF
 
 The React app (`WebApp.Spa`) and its backend for frontend (`WebApp.Bff`) from [Dilcore-Platform](https://github.com/aytymchuk/Dilcore-Platform) ship as one image. `src/Web/WebApp.Bff/Dockerfile` puts the built SPA into the BFF, which serves both from the same address on port `8080` and reports health on `/health`.
 
-It runs as the `web-bff` Container App (`dev-web-bff`, `qa-web-bff`), next to the Blazor `web-app` that it will replace.
+It runs as the `web-spa-bff` Container App (`dev-web-spa-bff`, `qa-web-spa-bff`). It uses the same platform resource group and the same shared Container App Environment as the existing apps. The Blazor `web-app` is left unchanged.
 
 ### Deploying
 
 1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image and does not become healthy until step 2.
-2. Run the [Web BFF Deployment](../../.github/workflows/app-web-bff-deploy.yml) workflow. `platform_ref` selects the Dilcore-Platform branch, tag or commit (default `main`). It builds the image once, pushes it to `ghcr.io/aytymchuk/dilcore-web-bff:sha-<commit>`, then deploys it to Development and then QA.
+2. Run the [Web SPA BFF Deployment](../../.github/workflows/app-web-spa-bff-deploy.yml) workflow. `platform_ref` selects the Dilcore-Platform branch, tag or commit (default `main`). It builds the image once, pushes it to `ghcr.io/aytymchuk/dilcore-web-spa-bff:sha-<commit>`, then deploys it to Development and then QA.
 
 A push to Dilcore-Platform does not start this workflow. On a pull request that changes it, the workflow only builds the image.
 
@@ -68,7 +68,7 @@ A push to Dilcore-Platform does not start this workflow. On a pull request that 
 | Terraform state storage account | The backend used by every module |
 | GitHub environments `Development` and `QA` in this repository | Hold the secrets below |
 | Azure identity with a federated credential for those environments | The one the infrastructure workflows use. It must be able to update the Container App and read App Configuration keys |
-| Public `dilcore-web-bff` package on GHCR | Container Apps pulls without credentials. After the first push, set the package visibility to public, then re-run the failed jobs |
+| Public `dilcore-web-spa-bff` package on GHCR | Container Apps pulls without credentials. After the first push, set the package visibility to public, then re-run the failed jobs |
 
 #### GitHub environment secrets
 
@@ -85,7 +85,7 @@ The application workflow needs no new secrets.
 The infrastructure workflow writes them after an apply, labelled with the environment.
 
 - `PLATFORM_RESOURCE_GROUP`
-- `PLATFORM_CONTAINER_WEB_BFF_NAME`
+- `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`
 
 #### Container settings
 
@@ -97,9 +97,9 @@ Terraform sets these.
 | `ASPNETCORE_ENVIRONMENT` | `Production` | `QA` |
 | `ASPNETCORE_HTTP_PORTS` | `8080` | `8080` |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` | `true` |
-| CPU and memory (`web_bff_container_cpu`, `web_bff_container_memory`) | 0.5 and 1.0Gi | 0.5 and 1.0Gi |
+| CPU and memory (`web_spa_bff_container_cpu`, `web_spa_bff_container_memory`) | 0.5 and 1.0Gi | 0.5 and 1.0Gi |
 
-The BFF treats `Development` as a developer machine and forwards every page to a Vite dev server, so the Development environment sets `web_bff_dotnet_env_name = "Production"`. `ASPNETCORE_ENVIRONMENT` is also the App Configuration label the app reads, and nothing is published under `Production` in the Development store. The Development BFF therefore gets no App Configuration settings and sends no telemetry to Application Insights. Remove the override once the BFF no longer relies on the environment name to find the dev server.
+The BFF treats `Development` as a developer machine and forwards every page to a Vite dev server, so the Development environment sets `web_spa_bff_dotnet_env_name = "Production"`. `ASPNETCORE_ENVIRONMENT` is also the App Configuration label the app reads, and nothing is published under `Production` in the Development store. The Development BFF therefore gets no App Configuration settings and sends no telemetry to Application Insights. Remove the override once the BFF no longer relies on the environment name to find the dev server.
 
 #### Runtime settings from App Configuration
 
@@ -107,4 +107,4 @@ The BFF reads the `Shared` key and then the `WebApp.Bff` key. It currently needs
 
 ### Not yet covered
 
-Sign-in and the Platform API proxy are not built in the BFF, so `/api` returns 404. When they are, this setup needs an identity provider client with redirect URLs for the `web-bff` address, its secret and the API base URL under the `WebApp.Bff` key, and a place to keep ASP.NET Core Data Protection keys.
+Sign-in and the Platform API proxy are not built in the BFF, so `/api` returns 404. When they are, this setup needs an identity provider client with redirect URLs for the `web-spa-bff` address, its secret and the API base URL under the `WebApp.Bff` key, and a place to keep ASP.NET Core Data Protection keys.

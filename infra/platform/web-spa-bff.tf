@@ -1,5 +1,5 @@
-resource "azurerm_container_app" "web_bff" {
-  name                         = local.web_bff_app_name
+resource "azurerm_container_app" "web_spa_bff" {
+  name                         = local.web_spa_bff_app_name
   container_app_environment_id = var.container_app_env_id
   resource_group_name          = azurerm_resource_group.resourceGroup.name
   revision_mode                = var.revision_mode
@@ -10,10 +10,10 @@ resource "azurerm_container_app" "web_bff" {
 
   template {
     container {
-      name   = var.web_bff_name
+      name   = var.web_spa_bff_name
       image  = var.image_name # Placeholder, usually updated via CI/CD
-      cpu    = var.web_bff_container_cpu
-      memory = var.web_bff_container_memory
+      cpu    = var.web_spa_bff_container_cpu
+      memory = var.web_spa_bff_container_memory
 
       env {
         name  = "AppConfigEndpoint"
@@ -22,7 +22,7 @@ resource "azurerm_container_app" "web_bff" {
       # "Development" makes the BFF forward every page to a local Vite dev server.
       env {
         name  = "ASPNETCORE_ENVIRONMENT"
-        value = coalesce(var.web_bff_dotnet_env_name, var.dotnet_env_name)
+        value = coalesce(var.web_spa_bff_dotnet_env_name, var.dotnet_env_name)
       }
       env {
         name  = "ASPNETCORE_HTTP_PORTS"
@@ -70,12 +70,12 @@ resource "azurerm_container_app" "web_bff" {
   tags = var.tags
 }
 
-resource "azurerm_role_assignment" "web_bff_appconfig_access" {
+resource "azurerm_role_assignment" "web_spa_bff_appconfig_access" {
   scope                = var.app_config_id
   role_definition_name = "App Configuration Data Reader"
-  principal_id         = azurerm_container_app.web_bff.identity[0].principal_id
+  principal_id         = azurerm_container_app.web_spa_bff.identity[0].principal_id
 
   depends_on = [
-    azurerm_container_app.web_bff
+    azurerm_container_app.web_spa_bff
   ]
 }

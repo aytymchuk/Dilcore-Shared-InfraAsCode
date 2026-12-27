@@ -63,10 +63,10 @@ locals {
 
   env_short = substr(lower(var.env_name), 0, 3)
 
-  api_app_name     = lower(replace("${local.env_short}-${var.api_name}", "/[^a-z0-9-]/", ""))
-  ai_core_app_name = lower(replace("${local.env_short}-${var.ai_core_name}", "/[^a-z0-9-]/", ""))
-  web_app_app_name = lower(replace("${local.env_short}-${var.web_app_name}", "/[^a-z0-9-]/", ""))
-  web_bff_app_name = lower(replace("${local.env_short}-${var.web_bff_name}", "/[^a-z0-9-]/", ""))
+  api_app_name         = lower(replace("${local.env_short}-${var.api_name}", "/[^a-z0-9-]/", ""))
+  ai_core_app_name     = lower(replace("${local.env_short}-${var.ai_core_name}", "/[^a-z0-9-]/", ""))
+  web_app_app_name     = lower(replace("${local.env_short}-${var.web_app_name}", "/[^a-z0-9-]/", ""))
+  web_spa_bff_app_name = lower(replace("${local.env_short}-${var.web_spa_bff_name}", "/[^a-z0-9-]/", ""))
 
   default_tags = {
     CreatedBy   = "Terraform"
@@ -105,10 +105,10 @@ variable "web_app_name" {
   default     = "web-app"
 }
 
-variable "web_bff_name" {
-  description = "The name of the Web BFF application, which also serves the React SPA."
+variable "web_spa_bff_name" {
+  description = "The name of the React SPA and BFF application."
   type        = string
-  default     = "web-bff"
+  default     = "web-spa-bff"
 }
 
 variable "container_app_env_id" {
@@ -171,20 +171,20 @@ variable "web_app_container_memory" {
   default     = "1.0Gi"
 }
 
-variable "web_bff_container_cpu" {
-  description = "The number of CPU cores for the Web BFF container."
+variable "web_spa_bff_container_cpu" {
+  description = "The number of CPU cores for the Web SPA BFF container."
   type        = number
   default     = 0.5
 }
 
-variable "web_bff_container_memory" {
-  description = "The amount of memory for the Web BFF container (e.g., 1Gi, 2Gi)."
+variable "web_spa_bff_container_memory" {
+  description = "The amount of memory for the Web SPA BFF container (e.g., 1Gi, 2Gi)."
   type        = string
   default     = "1.0Gi"
 }
 
-variable "web_bff_dotnet_env_name" {
-  description = "Overrides dotnet_env_name for the Web BFF. Must not be Development in a deployed environment."
+variable "web_spa_bff_dotnet_env_name" {
+  description = "Overrides dotnet_env_name for the Web SPA BFF. Must not be Development in a deployed environment."
   type        = string
   default     = null
 }

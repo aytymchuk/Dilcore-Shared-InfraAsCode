@@ -10,7 +10,7 @@ on:
       serviceName:
         required: true
         type: string
-        description: "The service to deploy (e.g. web-bff)"
+        description: "The service to deploy (e.g. web-spa-bff)"
       sourceRepository:
         required: true
         type: string

@@ -1,4 +1,4 @@
-name: Web BFF Deployment
+name: Web SPA BFF Deployment
 
 on:
   pull_request:
@@ -19,16 +19,16 @@ permissions:
 
 concurrency:
   # All deploying runs share the same apps, so they queue whatever ref they start from.
-  group: app-web-bff-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  group: app-web-spa-bff-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
 
 jobs:
   deploy:
-    name: Deploy Web BFF
+    name: Deploy Web SPA BFF
     uses: ./.github/workflows/app-template.yml
     secrets: inherit
     with:
       componentName: "platform"
-      serviceName: "web-bff"
+      serviceName: "web-spa-bff"
       sourceRepository: "aytymchuk/Dilcore-Platform"
       sourceRef: ${{ inputs.platform_ref || 'main' }}
       dockerfile: "src/Web/WebApp.Bff/Dockerfile"
