@@ -130,6 +130,9 @@ jobs:
                   
                   # Replace in file (inplace)
                   sed -i -E "s/$ESCAPED_SEARCH/$ESCAPED_VALUE/g" "$file"
+                elif [[ "$VAR_KEY" == CLERK_CLIENT_ID || "$VAR_KEY" == CLERK_CLIENT_SECRET ]]; then
+                  echo "::error::Required value $VAR_KEY not found in App Config (label: $LABEL). Deploy infra/clerk for this environment first."
+                  exit 1
                 else
                   echo "      ⚠️  Value not found in App Config for $VAR_KEY (label: $LABEL). Skipping."
                 fi

@@ -55,7 +55,7 @@ It runs as the `web-spa-bff` Container App (`dev-web-spa-bff`, `qa-web-spa-bff`)
 This repository only creates the Container App, the same way it creates the API and the Blazor web app. The image is built and deployed from Dilcore-Platform.
 
 1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image until the application is deployed. The apply writes `PLATFORM_RESOURCE_GROUP` and `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`.
-2. No new configuration deployment is required for the current BFF. Shared configuration is already published for Development and QA. See [Configuration deployment](#configuration-deployment).
+2. Publish configuration after the [Clerk module](../clerk/README.md) is applied: run the Shared Configuration Deployment, then the Platform Configuration Deployment. See [Configuration deployment](#configuration-deployment).
 3. Deploy the application from Dilcore-Platform. A push to `main` that changes the BFF or the SPA starts that workflow. It builds `src/Web/WebApp.Bff/Dockerfile`, pushes `ghcr.io/aytymchuk/dilcore-platform:<version>`, and updates the Container App in Development and then QA.
 
 Apply this module before the first application deployment. Until `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME` exists, the Dilcore-Platform workflow cannot find the app.
@@ -108,7 +108,7 @@ Infrastructure and configuration are separate deployments.
 | Deployment | What it publishes | Needed for the current BFF |
 |------------|-------------------|----------------------------|
 | Shared infrastructure | Store, endpoint, and `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING` | Already exists |
-| Shared configuration | The `Shared` key, including `TelemetrySettings:ApplicationInsightsConnectionString` | Already published for Development and QA. Do not redeploy it for this app |
+| Shared configuration | The `Shared` key, including `TelemetrySettings:ApplicationInsightsConnectionString` and the Clerk `Authority` and `Audience` | Redeploy after each Clerk apply that changes these values, before the platform configuration |
 | Platform infrastructure | `PLATFORM_RESOURCE_GROUP`, `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`, `PLATFORM_WEB_SPA_BFF_BASE_URL`, `PLATFORM_WEB_SPA_BFF_FQDN` | Required before the Dilcore-Platform deployment |
 | Platform configuration | `WebApp.Bff` | The Clerk client and `ApiSettings:BaseUrl`. Needs `CLERK_CLIENT_ID` and `CLERK_CLIENT_SECRET` from the [Clerk module](../clerk/README.md) |
 
