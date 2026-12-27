@@ -19,18 +19,6 @@ variable "api_doc_redirect_uris" {
   type        = list(string)
 }
 
-variable "api_doc_oauth_application_id" {
-  description = "ID of an existing API Doc OAuth application to import. Empty creates one."
-  type        = string
-  default     = ""
-}
-
-variable "jwt_template_id" {
-  description = "ID of an existing Dilcore_Default JWT template to import. Empty creates one."
-  type        = string
-  default     = ""
-}
-
 variable "region" {
   description = "The region (e.g. us-east-1). Passed by common CI/CD scripts but unused in this module."
   type        = string

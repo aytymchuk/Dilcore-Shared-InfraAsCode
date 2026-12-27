@@ -14,6 +14,3 @@ api_doc_redirect_uris = [
   "https://localhost:7191/api-doc",
   "https://localhost:7191/api-doc/",
 ]
-
-api_doc_oauth_application_id = "oa_3O2GNCINJ9IkC7b1PYKj5WAinZl"
-jwt_template_id              = "jtmp_REPLACE_WITH_DILCORE_DEFAULT_ID"

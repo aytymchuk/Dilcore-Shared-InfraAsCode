@@ -6,15 +6,15 @@ Each environment (Development, QA) has its own Clerk application and uses that a
 
 ## Resources
 
-| Resource | Description | Development |
-|----------|-------------|-------------|
-| `clerk_instance_oauth_application_settings.this` | JWT access tokens, audience claim and its refresh backfill, PKCE required, 30 second refresh grace period, grants revoked when the session ends, dynamic client registration and CIMD closed. | Imported |
-| `clerk_instance_organization_settings.this` | Organizations disabled. | Imported |
-| `clerk_jwt_template.default` | `Dilcore_Default` with the profile claims. | Imported |
-| `clerk_oauth_application.api_doc` | `Dilcore API docs`: public client with PKCE and consent. | Imported |
-| `clerk_oauth_application.client` | `Dilcore client {environment}`: confidential client of the BFF with PKCE and consent. | Created |
+| Resource | Description |
+|----------|-------------|
+| `clerk_instance_oauth_application_settings.this` | JWT access tokens, audience claim and its refresh backfill, PKCE required, 30 second refresh grace period, grants revoked when the session ends, dynamic client registration and CIMD closed. |
+| `clerk_instance_organization_settings.this` | Organizations disabled. |
+| `clerk_jwt_template.default` | `Dilcore_Default` with the profile claims. |
+| `clerk_oauth_application.api_doc` | `Dilcore API docs`: public client with PKCE and consent. |
+| `clerk_oauth_application.client` | `Dilcore client {environment}`: confidential client of the BFF with PKCE and consent. |
 
-In QA the last three are created. Destroying a settings resource keeps the settings on the instance.
+The JWT template and the OAuth applications are created new. Applications made by hand stay on the instance and are not managed. The two settings resources exist on every instance, so they are imported; destroying them keeps the settings.
 
 The audience defaults to `https://api.{environment}.dilcore.com`, the same pattern as the Auth0 API identifier. Development sets `api_audience` to `https://dev.api.dilcore.com/`. The audience is matched exactly, including the trailing slash.
 
@@ -34,12 +34,7 @@ Terraform overwrites any value that was created by hand under these keys. The pi
 
 ## Before the First Apply
 
-1. Development: set `jwt_template_id` in `environments/development/terraform.tfvars` to the ID of the live template. The plan fails until then.
-
-```bash
-clerk api /jwt_templates --app app_3O1ZDyMsg9zNOXSo0i7Jnv0cBhA --instance dev | jq -r '.[] | select(.name == "Dilcore_Default") | .id'
-```
-
+1. Development: delete or rename a `Dilcore_Default` JWT template made by hand (Dashboard, **JWT templates**). Template names are unique, so the apply cannot create a second one.
 2. QA: create a separate Clerk application.
 3. Add the secret key of each development instance (`sk_test_...`) as the `CLERK_SECRET_KEY` secret of the matching GitHub environment. The plan fails if QA gets the Development key.
 
