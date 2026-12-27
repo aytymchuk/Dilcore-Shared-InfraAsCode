@@ -10,7 +10,7 @@ Each environment (Development, QA) has its own Clerk application and uses that a
 |----------|-------------|
 | `clerk_instance_oauth_application_settings.this` | JWT access tokens, audience claim and its refresh backfill, PKCE required, 30 second refresh grace period, grants revoked when the session ends, dynamic client registration and CIMD closed. |
 | `clerk_instance_organization_settings.this` | Organizations disabled. |
-| `clerk_jwt_template.default` | `Dilcore_Default` with the profile claims. |
+| `clerk_jwt_template.default` | `Dilcore_Default_{environment}` with the profile claims. |
 | `clerk_oauth_application.api_doc` | `Dilcore API docs {environment}`: public client with PKCE and consent. |
 | `clerk_oauth_application.client` | `Dilcore client {environment}`: confidential client of the BFF with PKCE and consent. |
 
@@ -34,9 +34,8 @@ Terraform overwrites any value that was created by hand under these keys. The pi
 
 ## Before the First Apply
 
-1. Development: delete or rename a `Dilcore_Default` JWT template made by hand (Dashboard, **JWT templates**). Template names are unique, so the apply cannot create a second one.
-2. QA: create a separate Clerk application.
-3. Add the secret key of each development instance (`sk_test_...`) as the `CLERK_SECRET_KEY` secret of the matching GitHub environment. The plan fails if QA gets the Development key.
+1. QA: create a separate Clerk application.
+2. Add the secret key of each development instance (`sk_test_...`) as the `CLERK_SECRET_KEY` secret of the matching GitHub environment. The plan fails if QA gets the Development key.
 
 ## Not Managed by Terraform
 
@@ -72,7 +71,7 @@ clerk api --platform /v1/platform/applications/<application_id>/instances/develo
 
 ### Sessions
 
-The session token has the same claims as `Dilcore_Default` and lives 60 seconds. The maximum session lifetime is 7 days and multi-session is off.
+The session token has the same claims as the template and lives 60 seconds. The maximum session lifetime is 7 days and multi-session is off.
 
 ### Sign-in methods
 

@@ -40,7 +40,7 @@ resource "clerk_instance_organization_settings" "this" {
 }
 
 resource "clerk_jwt_template" "default" {
-  name               = "Dilcore_Default"
+  name               = "Dilcore_Default_${var.env_name}"
   lifetime           = 60
   allowed_clock_skew = 5
   signing_algorithm  = "RS256"
