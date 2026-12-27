@@ -87,6 +87,8 @@ Use `$(VARIABLE_NAME)` syntax to reference values that will be replaced during d
         "Audience": "$(AUTH0_API_AUDIENCE)"
       },
       "Clerk": {
+        "Authority": "$(CLERK_AUTHORITY)",
+        "Audience": "$(CLERK_AUDIENCE)",
         "DocsClientId": "$(CLERK_API_DOC_CLIENT_ID)"
       }
     }
@@ -198,6 +200,8 @@ The configuration system organizes settings into two main components:
         "Audience": "$(AUTH0_API_AUDIENCE)"
       },
       "Clerk": {
+        "Authority": "$(CLERK_AUTHORITY)",
+        "Audience": "$(CLERK_AUDIENCE)",
         "DocsClientId": "$(CLERK_API_DOC_CLIENT_ID)"
       }
     }
