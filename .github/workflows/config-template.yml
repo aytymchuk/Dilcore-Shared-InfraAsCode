@@ -67,6 +67,11 @@ jobs:
         shell: bash
         run: |
           if [ -z "$APP_CONFIG_NAME" ]; then
+            ENV_LOWER=$(echo "${{ matrix.environment }}" | tr '[:upper:]' '[:lower:]')
+            if grep -rqE '\$\(CLERK_CLIENT_(ID|SECRET)\)' "./$COMPONENT/environments/$ENV_LOWER"; then
+              echo "::error::App Configuration name not set, so the required Clerk values cannot be read."
+              exit 1
+            fi
             echo "⚠️ App Configuration name not set, skipping variable replacement."
             exit 0
           fi
