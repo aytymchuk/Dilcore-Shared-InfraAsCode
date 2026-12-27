@@ -66,7 +66,7 @@ resource "clerk_oauth_application" "client" {
 }
 
 resource "clerk_oauth_application" "api_doc" {
-  name                               = "Dilcore API docs"
+  name                               = "Dilcore API docs ${var.env_name}"
   public                             = true
   pkce_required                      = true
   consent_screen_enabled             = true

@@ -11,7 +11,7 @@ Each environment (Development, QA) has its own Clerk application and uses that a
 | `clerk_instance_oauth_application_settings.this` | JWT access tokens, audience claim and its refresh backfill, PKCE required, 30 second refresh grace period, grants revoked when the session ends, dynamic client registration and CIMD closed. |
 | `clerk_instance_organization_settings.this` | Organizations disabled. |
 | `clerk_jwt_template.default` | `Dilcore_Default` with the profile claims. |
-| `clerk_oauth_application.api_doc` | `Dilcore API docs`: public client with PKCE and consent. |
+| `clerk_oauth_application.api_doc` | `Dilcore API docs {environment}`: public client with PKCE and consent. |
 | `clerk_oauth_application.client` | `Dilcore client {environment}`: confidential client of the BFF with PKCE and consent. |
 
 The JWT template and the OAuth applications are created new. Applications made by hand stay on the instance and are not managed. The two settings resources exist on every instance, so they are imported; destroying them keeps the settings.
