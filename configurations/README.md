@@ -94,7 +94,7 @@ Use `$(VARIABLE_NAME)` syntax to reference values that will be replaced during d
 }
 ```
 
-Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only:
+Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only. WebApi also repeats `Authority` and `Audience`, like its Auth0 section, so its Clerk settings are complete on their own:
 
 ```json
 {
@@ -109,7 +109,7 @@ Clerk identity values are shared. Put `Authority` and `Audience` in the Shared c
 }
 ```
 
-Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. Clerk `Authority` and `Audience` stay in Shared only.
+Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. WebApi carries the same Clerk `Authority` and `Audience` as Shared.
 
 **Variable Sources:**
 - Infrastructure Terraform outputs (stored in Azure App Configuration)
@@ -240,8 +240,8 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
 - Shared settings: `SHARED_{SETTING_NAME}`
   - Example: `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING`
 - Clerk settings:
-  - `CLERK_AUTHORITY` — Clerk issuer URL, stored in Shared
-  - `CLERK_AUDIENCE` — Platform API URL, stored in Shared
+  - `CLERK_AUTHORITY` — Clerk issuer URL, stored in Shared and on WebApi
+  - `CLERK_AUDIENCE` — Platform API URL, stored in Shared and on WebApi
   - `CLERK_API_DOC_CLIENT_ID` — public API docs OAuth client id, stored on WebApi
 
 The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. If a key is missing, the placeholder is left unchanged and the API would trust a literal `$(CLERK_AUTHORITY)`.
