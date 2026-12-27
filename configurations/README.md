@@ -85,11 +85,31 @@ Use `$(VARIABLE_NAME)` syntax to reference values that will be replaced during d
         "ClientId": "$(AUTH0_API_DOC_CLIENT_ID)",
         "ClientSecret": "$(AUTH0_API_DOC_CLIENT_SECRET)",
         "Audience": "$(AUTH0_API_AUDIENCE)"
+      },
+      "Clerk": {
+        "DocsClientId": "$(CLERK_API_DOC_CLIENT_ID)"
       }
     }
   }
 }
 ```
+
+Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only:
+
+```json
+{
+  "Shared": {
+    "AuthenticationSettings": {
+      "Clerk": {
+        "Authority": "$(CLERK_AUTHORITY)",
+        "Audience": "$(CLERK_AUDIENCE)"
+      }
+    }
+  }
+}
+```
+
+Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. Clerk `Authority` and `Audience` stay in Shared only.
 
 **Variable Sources:**
 - Infrastructure Terraform outputs (stored in Azure App Configuration)
@@ -116,6 +136,7 @@ The configuration system organizes settings into two main components:
 **Typical Settings:**
 - Telemetry and Application Insights connection strings
 - CORS allowed origins
+- Shared Clerk identity settings (`Authority`, `Audience`)
 - Shared logging configurations
 - Common feature flags
 
@@ -131,6 +152,12 @@ The configuration system organizes settings into two main components:
         "http://localhost:3000",
         "http://localhost:5000"
       ]
+    },
+    "AuthenticationSettings": {
+      "Clerk": {
+        "Authority": "$(CLERK_AUTHORITY)",
+        "Audience": "$(CLERK_AUDIENCE)"
+      }
     }
   }
 }
@@ -145,6 +172,7 @@ The configuration system organizes settings into two main components:
 **Typical Settings:**
 - MongoDB connection strings
 - Auth0 authentication settings
+- Clerk API docs client id on WebApi
 - Orleans Grains storage account
 - API-specific logging levels
 - Platform feature flags
@@ -168,6 +196,9 @@ The configuration system organizes settings into two main components:
         "ClientId": "$(AUTH0_API_DOC_CLIENT_ID)",
         "ClientSecret": "$(AUTH0_API_DOC_CLIENT_SECRET)",
         "Audience": "$(AUTH0_API_AUDIENCE)"
+      },
+      "Clerk": {
+        "DocsClientId": "$(CLERK_API_DOC_CLIENT_ID)"
       }
     }
   }
@@ -208,6 +239,24 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
   - Example: `PLATFORM_GRAIN_STORAGE_ACCOUNT_NAME`
 - Shared settings: `SHARED_{SETTING_NAME}`
   - Example: `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING`
+- Clerk settings:
+  - `CLERK_AUTHORITY` — Clerk issuer URL, stored in Shared
+  - `CLERK_AUDIENCE` — Platform API URL, stored in Shared
+  - `CLERK_API_DOC_CLIENT_ID` — public API docs OAuth client id, stored on WebApi
+
+The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. If a key is missing, the placeholder is left unchanged and the API would trust a literal `$(CLERK_AUTHORITY)`.
+
+Create these App Configuration keys for that environment before the next shared or platform config deploy:
+
+- `CLERK_AUTHORITY`
+- `CLERK_AUDIENCE`
+- `CLERK_API_DOC_CLIENT_ID`
+
+QA needs its own Clerk application and its own three keys. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
+
+Deploy shared config together with platform config. If WebApi is deployed with only `DocsClientId`, the Clerk section exists without `Authority` and `Audience`, and API startup fails.
+
+Clerk secret keys, publishable keys, OAuth client secrets, and local user-secrets values stay out of App Configuration and these JSON files.
 
 ### Integration with Infrastructure
 
