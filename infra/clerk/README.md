@@ -18,7 +18,7 @@ The JWT template and the OAuth applications are created new. Applications made b
 
 The audience defaults to `https://api.{environment}.dilcore.com`, the same pattern as the Auth0 API identifier. Development sets `api_audience` to `https://dev.api.dilcore.com/`. The audience is matched exactly, including the trailing slash.
 
-Clerk returns the client secret only once, on create. It stays in the Terraform state and is not an output. Replacing the client creates a new secret and a new client ID.
+Clerk returns the client secret only once, on create. The provider keeps it in the Terraform state, and the `client_secret` output publishes it from there. A client that is imported has no secret in state. Replacing the client creates a new secret and a new client ID.
 
 ## Outputs
 
@@ -29,8 +29,10 @@ The pipeline stores the outputs in Azure App Configuration, labeled with the env
 | `authority` | `CLERK_AUTHORITY` |
 | `audience` | `CLERK_AUDIENCE` |
 | `api_doc_client_id` | `CLERK_API_DOC_CLIENT_ID` |
+| `client_id` | `CLERK_CLIENT_ID` |
+| `client_secret` (sensitive) | `CLERK_CLIENT_SECRET` |
 
-Terraform overwrites any value that was created by hand under these keys. The pipeline exports every output, so never add a secret as an output.
+Terraform overwrites any value that was created by hand under these keys. The pipeline exports every output, sensitive ones included, as a plain App Configuration value. Add a secret as an output only when an application needs it from App Configuration, and always mark it `sensitive = true`, which keeps it out of the plan and apply logs.
 
 ## Before the First Apply
 
