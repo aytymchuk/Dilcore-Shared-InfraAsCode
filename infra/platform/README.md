@@ -52,11 +52,13 @@ It runs as the `web-spa-bff` Container App (`dev-web-spa-bff`, `qa-web-spa-bff`)
 
 ### Deploying
 
-1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image and does not become healthy until step 3. The apply writes the keys in [App Configuration keys the application workflow reads](#app-configuration-keys-the-application-workflow-reads).
-2. No new configuration deployment is required for the current BFF. Shared configuration is already published for Development and QA. See [Configuration deployment](#configuration-deployment).
-3. Run the [Web SPA BFF Deployment](../../.github/workflows/app-web-spa-bff-deploy.yml) workflow. `platform_ref` selects the Dilcore-Platform branch, tag or commit (default `main`). It builds the image once, pushes it to `ghcr.io/aytymchuk/dilcore-web-spa-bff:sha-<commit>`, then deploys it to Development and then QA.
+This repository only creates the Container App, the same way it creates the API and the Blazor web app. The image is built and deployed from Dilcore-Platform.
 
-A push to Dilcore-Platform does not start this workflow. On a pull request that changes it, the workflow only builds the image.
+1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image until the application is deployed. The apply writes `PLATFORM_RESOURCE_GROUP` and `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`.
+2. No new configuration deployment is required for the current BFF. Shared configuration is already published for Development and QA. See [Configuration deployment](#configuration-deployment).
+3. Deploy the application from Dilcore-Platform. A push to `main` that changes the BFF or the SPA starts that workflow. It builds `src/Web/WebApp.Bff/Dockerfile`, pushes `ghcr.io/aytymchuk/dilcore-platform:<version>`, and updates the Container App in Development and then QA.
+
+Apply this module before the first application deployment. Until `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME` exists, the Dilcore-Platform workflow cannot find the app.
 
 ### Preconfigured settings
 
@@ -68,20 +70,17 @@ A push to Dilcore-Platform does not start this workflow. On a pull request that 
 | `SHARED_CONTAINER_APP_ENV_ID`, `SHARED_APP_CONFIGURATION_ENDPOINT`, `SHARED_APP_CONFIGURATION_ID` | App Configuration keys, labelled with the environment, that this module reads |
 | Terraform state storage account | The backend used by every module |
 | GitHub environments `Development` and `QA` in this repository | Hold the secrets below |
-| Azure identity with a federated credential for those environments | The one the infrastructure workflows use. It must be able to update the Container App and read App Configuration keys |
-| Public `dilcore-web-spa-bff` package on GHCR | Container Apps pulls without credentials. After the first push, set the package visibility to public, then re-run the failed jobs |
+| GitHub environments `Development` and `QA` in Dilcore-Platform | Already used by the API and web app deployments. The BFF deployment uses the same secrets |
 
 #### GitHub environment secrets
 
-The application workflow needs no new secrets.
-
 | Secret | Used by |
 |--------|---------|
-| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Azure login in both workflows |
-| `AZURE_APP_CONFIG_NAME` | Both workflows, to read App Configuration |
+| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Azure login in the infrastructure workflow |
+| `AZURE_APP_CONFIG_NAME` | Infrastructure workflow, to read and write App Configuration |
 | `TF_BACKEND_RESOURCE_GROUP`, `TF_BACKEND_STORAGE_ACCOUNT`, `TF_BACKEND_CONTAINER`, `TF_BACKEND_KEY`, `TF_BACKEND_SUBSCRIPTION_ID`, `TF_BACKEND_TENANT_ID` | Infrastructure workflow only |
 
-#### App Configuration keys the application workflow reads
+#### App Configuration keys the Dilcore-Platform workflow reads
 
 The infrastructure workflow writes them after an apply, labelled with the environment.
 
@@ -110,7 +109,7 @@ Infrastructure and configuration are separate deployments.
 |------------|-------------------|----------------------------|
 | Shared infrastructure | Store, endpoint, and `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING` | Already exists |
 | Shared configuration | The `Shared` key, including `TelemetrySettings:ApplicationInsightsConnectionString` | Already published for Development and QA. Do not redeploy it for this app |
-| Platform infrastructure | `PLATFORM_RESOURCE_GROUP`, `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`, `PLATFORM_WEB_SPA_BFF_BASE_URL`, `PLATFORM_WEB_SPA_BFF_FQDN` | Required before the application workflow |
+| Platform infrastructure | `PLATFORM_RESOURCE_GROUP`, `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`, `PLATFORM_WEB_SPA_BFF_BASE_URL`, `PLATFORM_WEB_SPA_BFF_FQDN` | Required before the Dilcore-Platform deployment |
 | Platform configuration | `WebApi`, `WebApp`, and `AIAgent` | Not read by this app. Do not add a `WebApp.Bff` key until the BFF reads settings |
 
 The host loads the `Shared` key and then the `WebApp.Bff` key. The label is `ASPNETCORE_ENVIRONMENT`. A missing key is skipped, so the app starts without a `WebApp.Bff` key. The SPA has no runtime configuration. It calls `/api` on the same host.

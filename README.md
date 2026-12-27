@@ -10,10 +10,6 @@
 [![Auth0 Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-auth0-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-auth0-deploy.yml)
 [![OpenRouter Infrastructure Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-openrouter-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/infra-openrouter-deploy.yml)
 
-**Application Deployments:**
-
-[![Web SPA BFF Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/app-web-spa-bff-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/app-web-spa-bff-deploy.yml)
-
 **Configuration Deployments:**
 
 [![Shared Configuration Deployment](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/config-shared-deploy.yml/badge.svg)](https://github.com/aytymchuk/Dilcore-Shared-InfraAsCode/actions/workflows/config-shared-deploy.yml)
