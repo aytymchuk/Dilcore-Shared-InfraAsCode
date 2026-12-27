@@ -6,17 +6,29 @@ variable "env_name" {
 variable "api_audience" {
   description = "The audience of API access tokens: the Platform API URL that clients send as the OAuth resource."
   type        = string
-  default     = "$(PLATFORM_API_BASE_URL)"
+  default     = "" # If empty, will be generated based on env_name
 }
 
-variable "web_spa_bff_redirect_uris" {
-  description = "Sign-in and post-logout redirect URIs for the Web SPA BFF."
+variable "client_redirect_uris" {
+  description = "Redirect and post-logout URIs of the BFF client."
   type        = list(string)
 }
 
 variable "api_doc_redirect_uris" {
-  description = "Redirect URIs for the API Docs client."
+  description = "Redirect URIs of the public API Doc client."
   type        = list(string)
+}
+
+variable "api_doc_oauth_application_id" {
+  description = "ID of an existing API Doc OAuth application to import. Empty creates one."
+  type        = string
+  default     = ""
+}
+
+variable "jwt_template_id" {
+  description = "ID of an existing Dilcore_Default JWT template to import. Empty creates one."
+  type        = string
+  default     = ""
 }
 
 variable "region" {

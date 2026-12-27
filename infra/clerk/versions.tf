@@ -1,9 +1,9 @@
 terraform {
-  required_version = ">= 1.0"
+  required_version = ">= 1.7"
   required_providers {
     clerk = {
       source  = "vanillauys/clerk"
-      version = "0.9.0"
+      version = "0.11.0"
     }
   }
 }

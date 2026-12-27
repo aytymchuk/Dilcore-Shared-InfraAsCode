@@ -94,7 +94,7 @@ Use `$(VARIABLE_NAME)` syntax to reference values that will be replaced during d
 }
 ```
 
-Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only, and the BFF client id and secret on `WebApp.Bff`. `AIAgent` does not load `Shared`, so its `Clerk` section repeats `Authority`, `Audience` and `DocsClientId`:
+Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only:
 
 ```json
 {
@@ -109,7 +109,7 @@ Clerk identity values are shared. Put `Authority` and `Audience` in the Shared c
 }
 ```
 
-Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. For the .NET hosts, Clerk `Authority` and `Audience` stay in Shared only.
+Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. Clerk `Authority` and `Audience` stay in Shared only.
 
 **Variable Sources:**
 - Infrastructure Terraform outputs (stored in Azure App Configuration)
@@ -243,16 +243,14 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
   - `CLERK_AUTHORITY` — Clerk issuer URL, stored in Shared
   - `CLERK_AUDIENCE` — Platform API URL, stored in Shared
   - `CLERK_API_DOC_CLIENT_ID` — public API docs OAuth client id, stored on WebApi
-  - `CLERK_WEB_SPA_BFF_CLIENT_ID` — BFF OAuth client id, stored on WebApp.Bff
-  - `CLERK_WEB_SPA_BFF_CLIENT_SECRET` — BFF OAuth client secret, stored on WebApp.Bff
 
 The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. If a key is missing, the placeholder is left unchanged and the API would trust a literal `$(CLERK_AUTHORITY)`.
 
-The [Clerk infrastructure module](../infra/clerk/README.md) creates these keys for Development and QA. Apply it before the shared and platform config deploys. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
+The [Clerk infrastructure module](../infra/clerk/README.md) creates these keys for Development and QA. Apply it before the next shared or platform config deploy. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
 
 Deploy shared config together with platform config. If WebApi is deployed with only `DocsClientId`, the Clerk section exists without `Authority` and `Audience`, and API startup fails.
 
-Clerk instance secret keys, publishable keys, and local user-secrets values stay out of App Configuration and these JSON files.
+Clerk secret keys, publishable keys, OAuth client secrets, and local user-secrets values stay out of App Configuration and these JSON files.
 
 ### Integration with Infrastructure
 
