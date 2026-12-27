@@ -52,8 +52,9 @@ It runs as the `web-spa-bff` Container App (`dev-web-spa-bff`, `qa-web-spa-bff`)
 
 ### Deploying
 
-1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image and does not become healthy until step 2.
-2. Run the [Web SPA BFF Deployment](../../.github/workflows/app-web-spa-bff-deploy.yml) workflow. `platform_ref` selects the Dilcore-Platform branch, tag or commit (default `main`). It builds the image once, pushes it to `ghcr.io/aytymchuk/dilcore-web-spa-bff:sha-<commit>`, then deploys it to Development and then QA.
+1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image and does not become healthy until step 3. The apply writes the keys in [App Configuration keys the application workflow reads](#app-configuration-keys-the-application-workflow-reads).
+2. No new configuration deployment is required for the current BFF. Shared configuration is already published for Development and QA. See [Configuration deployment](#configuration-deployment).
+3. Run the [Web SPA BFF Deployment](../../.github/workflows/app-web-spa-bff-deploy.yml) workflow. `platform_ref` selects the Dilcore-Platform branch, tag or commit (default `main`). It builds the image once, pushes it to `ghcr.io/aytymchuk/dilcore-web-spa-bff:sha-<commit>`, then deploys it to Development and then QA.
 
 A push to Dilcore-Platform does not start this workflow. On a pull request that changes it, the workflow only builds the image.
 
@@ -101,9 +102,22 @@ Terraform sets these.
 
 The BFF treats `Development` as a developer machine and forwards every page to a Vite dev server, so the Development environment sets `web_spa_bff_dotnet_env_name = "Production"`. `ASPNETCORE_ENVIRONMENT` is also the App Configuration label the app reads, and nothing is published under `Production` in the Development store. The Development BFF therefore gets no App Configuration settings and sends no telemetry to Application Insights. Remove the override once the BFF no longer relies on the environment name to find the dev server.
 
-#### Runtime settings from App Configuration
+#### Configuration deployment
 
-The BFF reads the `Shared` key and then the `WebApp.Bff` key. It currently needs no `WebApp.Bff` key. `TelemetrySettings:ApplicationInsightsConnectionString` comes from [shared configuration](../../configurations/shared/).
+Infrastructure and configuration are separate deployments.
+
+| Deployment | What it publishes | Needed for the current BFF |
+|------------|-------------------|----------------------------|
+| Shared infrastructure | Store, endpoint, and `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING` | Already exists |
+| Shared configuration | The `Shared` key, including `TelemetrySettings:ApplicationInsightsConnectionString` | Already published for Development and QA. Do not redeploy it for this app |
+| Platform infrastructure | `PLATFORM_RESOURCE_GROUP`, `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`, `PLATFORM_WEB_SPA_BFF_BASE_URL`, `PLATFORM_WEB_SPA_BFF_FQDN` | Required before the application workflow |
+| Platform configuration | `WebApi`, `WebApp`, and `AIAgent` | Not read by this app. Do not add a `WebApp.Bff` key until the BFF reads settings |
+
+The host loads the `Shared` key and then the `WebApp.Bff` key. The label is `ASPNETCORE_ENVIRONMENT`. A missing key is skipped, so the app starts without a `WebApp.Bff` key. The SPA has no runtime configuration. It calls `/api` on the same host.
+
+QA runs as `QA` and reads the existing `Shared` key labelled `QA`. Development runs as `Production` and reads label `Production`, which is not published, so that app gets no shared settings and sends no telemetry.
+
+When sign-in and the API proxy exist, add a `WebApp.Bff` object to [platform configuration](../../configurations/platform/) and deploy platform configuration. That object should follow `WebApp`: the identity client, and `ApiSettings:BaseUrl` set to `$(PLATFORM_API_BASE_URL)`.
 
 ### Not yet covered
 
