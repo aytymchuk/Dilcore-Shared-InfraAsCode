@@ -162,10 +162,10 @@ jobs:
           FQDN=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" \
             --query properties.configuration.ingress.fqdn -o tsv)
 
-          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "https://$FQDN/health"
+          curl --fail --silent --show-error --max-time 30 --retry 10 --retry-delay 6 --retry-all-errors "https://$FQDN/health"
 
           # /health answers even when pages fail, so check that the SPA is served too.
-          PAGE=$(curl --fail --silent --show-error --retry 3 --retry-all-errors "https://$FQDN/")
+          PAGE=$(curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors "https://$FQDN/")
           if [[ "$PAGE" != *'id="root"'* ]]; then
             echo "❌ https://$FQDN/ did not return the SPA."
             exit 1

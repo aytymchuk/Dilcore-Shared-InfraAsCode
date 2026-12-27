@@ -18,7 +18,8 @@ permissions:
   packages: write
 
 concurrency:
-  group: app-web-bff-${{ github.ref }}
+  # All deploying runs share the same apps, so they queue whatever ref they start from.
+  group: app-web-bff-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
 
 jobs:
   deploy:
