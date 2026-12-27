@@ -16,7 +16,7 @@ Each environment (Development, QA) has its own Clerk application and uses that a
 
 In QA the last three are created. Destroying a settings resource keeps the settings on the instance.
 
-The audience defaults to `https://api.{environment}.dilcore.com`, the same pattern as the Auth0 API identifier. Set `api_audience` to override it.
+The audience defaults to `https://api.{environment}.dilcore.com`, the same pattern as the Auth0 API identifier. Development sets `api_audience` to `https://dev.api.dilcore.com/`. The audience is matched exactly, including the trailing slash.
 
 Clerk returns the client secret only once, on create. It stays in the Terraform state and is not an output. Replacing the client creates a new secret and a new client ID.
 
@@ -64,7 +64,7 @@ Clerk puts the requested `resource` into `aud` once the audience claim is enable
 
 ```bash
 clerk api --platform /v1/platform/applications/<application_id>/instances/development/oauth_resources \
-  -d '{"uri": "https://api.<environment>.dilcore.com", "name": "Dilcore Platform API"}'
+  -d '{"uri": "<audience>", "name": "Dilcore Platform API"}'
 ```
 
 ### Organization settings
