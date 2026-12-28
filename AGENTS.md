@@ -24,6 +24,10 @@ There are two kinds of App Configuration store. Never call either one just "App 
 5. **`AZURE_APP_CONFIG_NAME` must name the settings store**, never an environment store.
 6. **Name the store in instructions.** Pull request descriptions, READMEs and runbooks that ask for a key must say "settings store (`we-common-dilcore`)" and give the label.
 
+### Automated check
+
+The [App Configuration Store Check](.github/workflows/appconfig-check.yml) workflow fails when the Development or QA environment store holds an `UPPER_SNAKE_CASE` key. It runs on pull requests, on `main`, daily and on demand. It does not find other keys added by hand.
+
 ### Known exception
 
 `infra/shared` writes `General:TelemetryConfig:ApplicationInsightsConnectionString`, without a label, to the environment store. Do not copy this pattern.
