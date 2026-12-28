@@ -1,13 +1,12 @@
 mock_provider "azurerm" {}
 
 variables {
-  env_name                    = "Development"
-  region                      = "westeurope"
-  componentName               = "platform"
-  container_app_env_id        = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.App/managedEnvironments/cae"
-  app_config_id               = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.AppConfiguration/configurationStores/store"
-  app_config_endpoint         = "https://store.azconfig.io"
-  web_spa_bff_dotnet_env_name = "Production"
+  env_name             = "Development"
+  region               = "westeurope"
+  componentName        = "platform"
+  container_app_env_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.App/managedEnvironments/cae"
+  app_config_id        = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.AppConfiguration/configurationStores/store"
+  app_config_endpoint  = "https://store.azconfig.io"
 }
 
 run "names_follow_the_convention" {
@@ -45,12 +44,17 @@ run "apps_only_read_the_environment_store" {
   }
 }
 
-run "bff_does_not_run_as_development" {
+run "bff_reads_the_label_of_its_environment" {
   command = plan
 
+  variables {
+    env_name        = "QA"
+    dotnet_env_name = "QA"
+  }
+
   assert {
-    condition     = one([for e in azurerm_container_app.web_spa_bff.template[0].container[0].env : e.value if e.name == "ASPNETCORE_ENVIRONMENT"]) == "Production"
-    error_message = "The BFF must use web_spa_bff_dotnet_env_name."
+    condition     = one([for e in azurerm_container_app.web_spa_bff.template[0].container[0].env : e.value if e.name == "ASPNETCORE_ENVIRONMENT"]) == "QA"
+    error_message = "The BFF must run as dotnet_env_name, which is also the label it reads."
   }
 }
 
