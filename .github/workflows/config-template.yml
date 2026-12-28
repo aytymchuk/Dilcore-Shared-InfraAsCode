@@ -68,8 +68,8 @@ jobs:
         run: |
           if [ -z "$APP_CONFIG_NAME" ]; then
             ENV_LOWER=$(echo "${{ matrix.environment }}" | tr '[:upper:]' '[:lower:]')
-            if grep -rqE '\$\(CLERK_CLIENT_(ID|SECRET)\)' "./$COMPONENT/environments/$ENV_LOWER"; then
-              echo "::error::App Configuration name not set, so the required Clerk values cannot be read."
+            if grep -rqE '\$\((CLERK_(AUTHORITY|AUDIENCE|CLIENT_ID|CLIENT_SECRET)|PLATFORM_API_BASE_URL)\)' "./$COMPONENT/environments/$ENV_LOWER"; then
+              echo "::error::App Configuration name not set, so the required values cannot be read."
               exit 1
             fi
             echo "⚠️ App Configuration name not set, skipping variable replacement."
@@ -135,8 +135,8 @@ jobs:
                   
                   # Replace in file (inplace)
                   sed -i -E "s/$ESCAPED_SEARCH/$ESCAPED_VALUE/g" "$file"
-                elif [[ "$VAR_KEY" == CLERK_CLIENT_ID || "$VAR_KEY" == CLERK_CLIENT_SECRET ]]; then
-                  echo "::error::Required value $VAR_KEY not found in App Config (label: $LABEL). Deploy infra/clerk for this environment first."
+                elif [[ "$VAR_KEY" =~ ^(CLERK_(AUTHORITY|AUDIENCE|CLIENT_ID|CLIENT_SECRET)|PLATFORM_API_BASE_URL)$ ]]; then
+                  echo "::error::Required value $VAR_KEY not found in App Config (label: $LABEL). Deploy the infrastructure that exports it for this environment first."
                   exit 1
                 else
                   echo "      ⚠️  Value not found in App Config for $VAR_KEY (label: $LABEL). Skipping."

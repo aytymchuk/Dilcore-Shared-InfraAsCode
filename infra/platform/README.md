@@ -110,15 +110,13 @@ Infrastructure and configuration are separate deployments.
 | Shared infrastructure | Store, endpoint, and `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING` | Already exists |
 | Shared configuration | The `Shared` key, including `TelemetrySettings:ApplicationInsightsConnectionString` and the Clerk `Authority` and `Audience` | Redeploy after each Clerk apply that changes these values, before the platform configuration |
 | Platform infrastructure | `PLATFORM_RESOURCE_GROUP`, `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`, `PLATFORM_WEB_SPA_BFF_BASE_URL`, `PLATFORM_WEB_SPA_BFF_FQDN` | Required before the Dilcore-Platform deployment |
-| Platform configuration | `WebApp.Bff` | The Clerk client and `ApiSettings:BaseUrl`. Needs `CLERK_CLIENT_ID` and `CLERK_CLIENT_SECRET` from the [Clerk module](../clerk/README.md) |
+| Platform configuration | `WebApp.Bff` | The BFF's name, Clerk settings, logging and `ApiSettings:BaseUrl`. Needs the `CLERK_*` values from the [Clerk module](../clerk/README.md) and `PLATFORM_API_BASE_URL` |
 
 The host loads the `Shared` key and then the `WebApp.Bff` key. The label is `ASPNETCORE_ENVIRONMENT`. A missing key is skipped, so the app starts without a `WebApp.Bff` key. The SPA has no runtime configuration. It calls `/api` on the same host.
 
 QA runs as `QA` and reads the existing `Shared` key labelled `QA`. Development runs as `Production` and reads label `Production`, which is not published, so that app gets no shared settings and sends no telemetry.
 
-The `WebApp.Bff` key in [platform configuration](../../configurations/platform/) holds the Clerk `ClientId` and `ClientSecret`, and `ApiSettings:BaseUrl`. The Clerk `Authority` and `Audience` come from the `Shared` key.
-
-The configuration module publishes a top-level object as one JSON key only when its sections have different shapes. A `WebApp.Bff` object with a single section is split into one key per setting, so keep at least `AuthenticationSettings` and `ApiSettings` in it.
+The `WebApp.Bff` key in [platform configuration](../../configurations/platform/) is one JSON document. It holds the Clerk `Authority`, `Audience`, `ClientId` and `ClientSecret`, and `ApiSettings:BaseUrl`. `Authority` and `Audience` are the same values as in the `Shared` key.
 
 ### Not yet covered
 

@@ -53,17 +53,11 @@ locals {
 
   merged_settings = local.is_safe_merge ? merge(values(local.settings_configs)...) : file("ERROR: Duplicate top-level keys found in configuration files: ${jsonencode(local.duplicate_keys)}")
 
-  # Flattening Regular Settings (5 levels) using cleaner 'for...if' approach to avoid type consistency errors
-  f1_s = [for k1, v1 in local.merged_settings : { key = k1, val = v1 } if !can(tomap(v1)) && !can(toobject(v1))]
-  f2_s = flatten([for k1, v1 in local.merged_settings : [for k2, v2 in v1 : { key = "${k1}:${k2}", val = v2 } if !can(tomap(v2)) && !can(toobject(v2))] if can(tomap(v1)) || can(toobject(v1))])
-  f3_s = flatten([for k1, v1 in local.merged_settings : [for k2, v2 in v1 : [for k3, v3 in v2 : { key = "${k1}:${k2}:${k3}", val = v3 } if !can(tomap(v3)) && !can(toobject(v3))] if can(tomap(v2)) || can(toobject(v2))] if can(tomap(v1)) || can(toobject(v1))])
-  f4_s = flatten([for k1, v1 in local.merged_settings : [for k2, v2 in v1 : [for k3, v3 in v2 : [for k4, v4 in v3 : { key = "${k1}:${k2}:${k3}:${k4}", val = v4 } if !can(tomap(v4)) && !can(toobject(v4))] if can(tomap(v3)) || can(toobject(v3))] if can(tomap(v2)) || can(toobject(v2))] if can(tomap(v1)) || can(toobject(v1))])
-  f5_s = flatten([for k1, v1 in local.merged_settings : [for k2, v2 in v1 : [for k3, v3 in v2 : [for k4, v4 in v3 : [for k5, v5 in v4 : { key = "${k1}:${k2}:${k3}:${k4}:${k5}", val = v5 } if !can(tomap(v5)) && !can(toobject(v5))] if can(tomap(v4)) || can(toobject(v4))] if can(tomap(v3)) || can(toobject(v3))] if can(tomap(v2)) || can(toobject(v2))] if can(tomap(v1)) || can(toobject(v1))])
-
-  regular_configs_list = concat(local.f1_s, local.f2_s, local.f3_s, local.f4_s, local.f5_s)
+  # Regular settings: each top-level object is one key holding its JSON document.
+  # Hosts load the "Shared" key and then the key named after the host application.
   regular_configs = {
-    for i in local.regular_configs_list :
-    i.key => i.val == null ? "" : (can(tostring(i.val)) ? tostring(i.val) : jsonencode(i.val))
+    for k, v in local.merged_settings :
+    k => v == null ? "" : (can(tostring(v)) ? tostring(v) : jsonencode(v))
   }
 
   # Process Feature Flags
