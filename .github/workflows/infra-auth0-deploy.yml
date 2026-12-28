@@ -5,10 +5,12 @@ on:
     branches: [ main ]
     paths:
       - 'infra/auth0/**'
+      - '!infra/auth0/tests/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'infra/auth0/**'
+      - '!infra/auth0/tests/**'
   workflow_dispatch:
 
 permissions:

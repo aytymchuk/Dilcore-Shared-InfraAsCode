@@ -5,10 +5,12 @@ on:
     branches: [ main ]
     paths:
       - 'infra/open-router-models/**'
+      - '!infra/open-router-models/tests/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'infra/open-router-models/**'
+      - '!infra/open-router-models/tests/**'
   workflow_dispatch:
 
 permissions:
