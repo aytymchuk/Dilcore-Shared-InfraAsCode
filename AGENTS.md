@@ -41,3 +41,16 @@ The [App Configuration Store Check](.github/workflows/appconfig-check.yml) workf
 ```bash
 az appconfig kv list --name <environment-store> --all --fields key label --output table
 ```
+
+## Terraform tests
+
+Each Terraform module has tests in its `tests/` folder. They use mock providers, so they need no credentials. The [Terraform Tests](.github/workflows/terraform-test.yml) workflow runs them on pull requests and on `main`.
+
+```bash
+cd configurations
+terraform init -backend=false
+terraform test
+```
+
+- Change the tests together with the module. A new key, component or environment in `configurations/` changes the expected keys in `configurations/tests/`.
+- Run the tests before placeholder replacement. They read the files as they are in the repository.

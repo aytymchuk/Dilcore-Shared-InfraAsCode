@@ -1,0 +1,57 @@
+name: Terraform Tests
+
+# Runs `terraform test` with mock providers: no Azure login, secrets or state.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'configurations/**'
+      - 'infra/**'
+      - '.github/workflows/terraform-test.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'configurations/**'
+      - 'infra/**'
+      - '.github/workflows/terraform-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - configurations
+          - infra/auth0
+          - infra/clerk
+          - infra/mongodb
+          - infra/open-router-models
+          - infra/platform
+          - infra/shared
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+
+    steps:
+      - name: 🏗️ Checkout Code
+        uses: actions/checkout@v7
+
+      - name: ⚙️ Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      - name: 🚀 Terraform Init
+        run: terraform init -backend=false -input=false
+
+      - name: 🔍 Terraform Validate
+        run: terraform validate
+
+      - name: 🧪 Terraform Test
+        run: terraform test
