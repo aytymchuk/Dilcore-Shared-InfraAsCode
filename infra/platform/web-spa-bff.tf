@@ -19,10 +19,9 @@ resource "azurerm_container_app" "web_spa_bff" {
         name  = "AppConfigEndpoint"
         value = var.app_config_endpoint
       }
-      # "Development" makes the BFF forward every page to a local Vite dev server.
       env {
         name  = "ASPNETCORE_ENVIRONMENT"
-        value = coalesce(var.web_spa_bff_dotnet_env_name, var.dotnet_env_name)
+        value = var.dotnet_env_name
       }
       env {
         name  = "ASPNETCORE_HTTP_PORTS"

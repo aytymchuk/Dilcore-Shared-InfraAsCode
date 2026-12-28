@@ -183,12 +183,6 @@ variable "web_spa_bff_container_memory" {
   default     = "1.0Gi"
 }
 
-variable "web_spa_bff_dotnet_env_name" {
-  description = "Overrides dotnet_env_name for the Web SPA BFF. Must not be Development in a deployed environment."
-  type        = string
-  default     = null
-}
-
 variable "app_config_endpoint" {
   description = "The endpoint of the App Configuration."
   type        = string
