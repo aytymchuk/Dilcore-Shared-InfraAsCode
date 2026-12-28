@@ -25,6 +25,10 @@ configurations/
             └── flags.json        # Official Azure Feature Flags
 ```
 
+## 🗄️ Two Stores
+
+Placeholder values are read from the settings store (`we-common-dilcore`). The JSON documents are published to the environment store (`{Environment}-appcs-shared-{region}`). Never create a placeholder key in an environment store. See the [App Configuration rules](../AGENTS.md#app-configuration).
+
 ## 🔧 How it Works
 
 ### 1. Unified Terraform Logic
@@ -136,9 +140,8 @@ Clerk identity values are shared. Put `Authority` and `Audience` in the Shared c
 Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. WebApi and WebApp.Bff carry the same Clerk `Authority` and `Audience` as Shared.
 
 **Variable Sources:**
-- Infrastructure Terraform outputs (stored in Azure App Configuration)
-- GitHub Secrets
-- Azure App Configuration shared settings
+- Infrastructure Terraform outputs (stored in the settings store)
+- Keys created by hand in the settings store
 
 ### File Types
 
@@ -254,11 +257,9 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
 **Replacement Flow:**
 1. Pipeline scans `.json`, `.tf`, and `.tfvars` files in the environment folder
 2. Identifies all `$(VARIABLE_NAME)` placeholders
-3. Retrieves values from:
-   - Azure App Configuration (for infrastructure outputs)
-   - GitHub Secrets (for sensitive credentials)
+3. Retrieves values from the settings store, by the environment label
 4. Replaces placeholders with actual values before Terraform deployment
-5. Deploys configuration to Azure App Configuration
+5. Deploys configuration to the environment store
 
 **Variable Naming Conventions:**
 - Infrastructure outputs: `{MODULE}_{RESOURCE}_{OUTPUT_NAME}`
@@ -275,7 +276,7 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
   - `CLERK_CLIENT_ID` — confidential OAuth client id (Clerk Terraform output), stored on WebApp.Bff
   - `CLERK_CLIENT_SECRET` — its secret (Clerk Terraform output), stored on WebApp.Bff
 
-The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. The deployment fails when `CLERK_AUTHORITY`, `CLERK_AUDIENCE`, `CLERK_CLIENT_ID`, `CLERK_CLIENT_SECRET` or `PLATFORM_API_BASE_URL` is missing. Any other missing key leaves its placeholder unchanged, and the host would read the literal text.
+The config pipeline replaces `$(VAR)` from settings store keys of the same name. The deployment fails when `CLERK_AUTHORITY`, `CLERK_AUDIENCE`, `CLERK_CLIENT_ID`, `CLERK_CLIENT_SECRET` or `PLATFORM_API_BASE_URL` is missing. Any other missing key leaves its placeholder unchanged, and the host would read the literal text.
 
 The [Clerk infrastructure module](../infra/clerk/README.md) creates these keys for Development and QA. Apply it before the next shared or platform config deploy. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
 
