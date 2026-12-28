@@ -94,12 +94,12 @@ Terraform sets these.
 | Setting | Development | QA |
 |---------|-------------|----|
 | `AppConfigEndpoint` | Shared App Configuration endpoint | Shared App Configuration endpoint |
-| `ASPNETCORE_ENVIRONMENT` | `Production` | `QA` |
+| `ASPNETCORE_ENVIRONMENT` | `Development` | `QA` |
 | `ASPNETCORE_HTTP_PORTS` | `8080` | `8080` |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` | `true` |
 | CPU and memory (`web_spa_bff_container_cpu`, `web_spa_bff_container_memory`) | 0.5 and 1.0Gi | 0.5 and 1.0Gi |
 
-The BFF treats `Development` as a developer machine and forwards every page to a Vite dev server, so the Development environment sets `web_spa_bff_dotnet_env_name = "Production"`. `ASPNETCORE_ENVIRONMENT` is also the App Configuration label the app reads, and nothing is published under `Production` in the Development store. The Development BFF therefore gets no App Configuration settings and sends no telemetry to Application Insights. Remove the override once the BFF no longer relies on the environment name to find the dev server.
+The BFF forwards to Vite only when `SpaDevServerSettings:Url` is set, which happens on a developer machine through the launch profile. Deployed hosts use `dotnet_env_name`, so Development runs as `Development` and reads the `Development` App Configuration label.
 
 #### Configuration deployment
 
@@ -114,7 +114,7 @@ Infrastructure and configuration are separate deployments.
 
 The host loads the `Shared` key and then the `WebApp.Bff` key. The label is `ASPNETCORE_ENVIRONMENT`. A missing key is skipped, so the app starts without a `WebApp.Bff` key. The SPA has no runtime configuration. It calls `/api` on the same host.
 
-QA runs as `QA` and reads the existing `Shared` key labelled `QA`. Development runs as `Production` and reads label `Production`, which is not published, so that app gets no shared settings and sends no telemetry.
+QA runs as `QA` and reads the `Shared` and `WebApp.Bff` keys labelled `QA`. Development runs as `Development` and reads the same keys labelled `Development`.
 
 The `WebApp.Bff` key in [platform configuration](../../configurations/platform/) is one JSON document. It holds the Clerk `Authority`, `Audience`, `ClientId` and `ClientSecret`, and `ApiSettings:BaseUrl`. `Authority` and `Audience` are the same values as in the `Shared` key.
 

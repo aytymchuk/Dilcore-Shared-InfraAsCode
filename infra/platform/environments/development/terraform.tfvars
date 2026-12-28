@@ -27,5 +27,3 @@ web_app_container_memory = "1.0Gi"
 web_spa_bff_name             = "web-spa-bff"
 web_spa_bff_container_cpu    = 0.5
 web_spa_bff_container_memory = "1.0Gi"
-# The BFF cannot run as "Development" outside a developer machine.
-web_spa_bff_dotnet_env_name = "Production"
