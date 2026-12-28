@@ -5,10 +5,12 @@ on:
     branches: [ main ]
     paths:
       - 'infra/shared/**'
+      - '!infra/shared/tests/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'infra/shared/**'
+      - '!infra/shared/tests/**'
   workflow_dispatch:
 
 permissions:

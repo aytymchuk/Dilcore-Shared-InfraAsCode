@@ -18,6 +18,8 @@
 
 This repository contains the Infrastructure as Code (IaC) definitions for the Dilcore project.
 
+Before you add or change an App Configuration key, read the [App Configuration rules](./AGENTS.md#app-configuration).
+
 ## Infra
 
 The infrastructure is managed using Terraform and is organized into modular components.

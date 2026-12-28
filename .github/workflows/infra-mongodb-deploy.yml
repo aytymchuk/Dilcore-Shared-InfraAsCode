@@ -5,10 +5,12 @@ on:
     branches: [ main ]
     paths:
       - 'infra/mongodb/**'
+      - '!infra/mongodb/tests/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'infra/mongodb/**'
+      - '!infra/mongodb/tests/**'
   workflow_dispatch:
 
 permissions:

@@ -22,9 +22,9 @@ Clerk returns the client secret only once, on create. The provider keeps it in t
 
 ## Outputs
 
-The pipeline stores the outputs in Azure App Configuration, labeled with the environment.
+The pipeline stores the outputs in the settings store (`we-common-dilcore`), labeled with the environment. Do not create these keys in an environment store; see the [App Configuration rules](../../AGENTS.md#app-configuration).
 
-| Output | App Configuration key |
+| Output | Settings store key |
 |--------|-----------------------|
 | `authority` | `CLERK_AUTHORITY` |
 | `audience` | `CLERK_AUDIENCE` |
