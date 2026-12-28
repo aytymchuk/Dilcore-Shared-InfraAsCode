@@ -28,7 +28,7 @@ configurations/
 ## 🔧 How it Works
 
 ### 1. Unified Terraform Logic
-The `main.tf` dynamically loads JSON files based on the `componentName` and `env_name` variables. It flattens nested JSON structures into colon-separated keys (e.g., `Dilcore:Logging:Level`) and deploys them to Azure.
+The `main.tf` dynamically loads JSON files based on the `componentName` and `env_name` variables. It deploys each top-level object as one App Configuration key, named after the object, whose value is the JSON document.
 
 ### 2. Feature Flags vs. Application Settings
 The system distinguishes resources by filename:
@@ -49,25 +49,47 @@ Feature flags no longer require a `FeatureManagement` wrapper. Define them direc
 
 ### JSON Structure and Nesting
 
-Configuration files use standard JSON with nested objects. The Terraform module automatically flattens nested structures into colon-separated keys for Azure App Configuration.
+Each top-level property of an `appsettings.json` file becomes one App Configuration key, labeled with the environment. Its value is the JSON document below it. Settings are not split into colon-separated keys.
 
-**Example Nested JSON:**
+| Key | Source file | Read by |
+|-----|-------------|---------|
+| `Shared` | `shared/` | Every host, loaded first |
+| `WebApi` | `platform/` | Platform API |
+| `WebApp` | `platform/` | Blazor web app |
+| `WebApp.Bff` | `platform/` | Backend for frontend of the React app (Development and QA) |
+| `AIAgent` | `platform/` | AI agent |
+
+A host key is named after the host application. Its settings win over `Shared` on the same setting.
+
+**Example:**
 ```json
 {
-  "WebApi": {
+  "WebApp.Bff": {
+    "ApplicationSettings": {
+      "Name": "[DEV] Dilcore React App"
+    },
+    "AuthenticationSettings": {
+      "Clerk": {
+        "Authority": "$(CLERK_AUTHORITY)",
+        "Audience": "$(CLERK_AUDIENCE)",
+        "ClientId": "$(CLERK_CLIENT_ID)",
+        "ClientSecret": "$(CLERK_CLIENT_SECRET)"
+      }
+    },
     "Logging": {
       "LogLevel": {
         "Default": "Information",
         "Microsoft": "Warning"
       }
+    },
+    "ApiSettings": {
+      "BaseUrl": "$(PLATFORM_API_BASE_URL)"
     }
   }
 }
 ```
 
-**Resulting Azure App Configuration Keys:**
-- `WebApi:Logging:LogLevel:Default` = `Information`
-- `WebApi:Logging:LogLevel:Microsoft` = `Warning`
+This publishes the key `WebApp.Bff` with that object as its value.
 
 ### Variable Placeholder Syntax
 
@@ -96,7 +118,7 @@ Use `$(VARIABLE_NAME)` syntax to reference values that will be replaced during d
 }
 ```
 
-Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only. WebApi also repeats `Authority` and `Audience`, like its Auth0 section, so its Clerk settings are complete on their own:
+Clerk identity values are shared. Put `Authority` and `Audience` in the Shared component so every host can read them after the Shared JSON is loaded. Put the API docs client id on WebApi only, and the client id and secret of the confidential client on WebApp.Bff only. WebApi and WebApp.Bff also repeat `Authority` and `Audience`, so their Clerk settings are complete on their own:
 
 ```json
 {
@@ -111,7 +133,7 @@ Clerk identity values are shared. Put `Authority` and `Audience` in the Shared c
 }
 ```
 
-Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. WebApi carries the same Clerk `Authority` and `Audience` as Shared.
+Hosts load App Configuration as JSON: first the `Shared` key, then the host application name such as `WebApi`. Shared is loaded first. App-specific JSON wins on the same key. WebApi and WebApp.Bff carry the same Clerk `Authority` and `Audience` as Shared.
 
 **Variable Sources:**
 - Infrastructure Terraform outputs (stored in Azure App Configuration)
@@ -175,6 +197,8 @@ The configuration system organizes settings into two main components:
 - MongoDB connection strings
 - Auth0 authentication settings
 - Clerk API docs client id on WebApi
+- Clerk client id and secret on WebApp.Bff
+- Platform API base URL (`ApiSettings:BaseUrl`) on WebApp and WebApp.Bff
 - Orleans Grains storage account
 - API-specific logging levels
 - Platform feature flags
@@ -241,20 +265,23 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
   - Example: `MONGODB_MONGODB_CONNECTION_STRING`
   - Example: `AUTH0_API_DOMAIN`
   - Example: `PLATFORM_GRAIN_STORAGE_ACCOUNT_NAME`
+  - `PLATFORM_API_BASE_URL` — the platform output `api_base_url`, used by WebApp and WebApp.Bff
 - Shared settings: `SHARED_{SETTING_NAME}`
   - Example: `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING`
 - Clerk settings:
-  - `CLERK_AUTHORITY` — Clerk issuer URL, stored in Shared and on WebApi
-  - `CLERK_AUDIENCE` — Platform API URL, stored in Shared and on WebApi
+  - `CLERK_AUTHORITY` — Clerk issuer URL, stored in Shared, on WebApi and on WebApp.Bff
+  - `CLERK_AUDIENCE` — Platform API URL, stored in Shared, on WebApi and on WebApp.Bff
   - `CLERK_API_DOC_CLIENT_ID` — public API docs OAuth client id, stored on WebApi
+  - `CLERK_CLIENT_ID` — confidential OAuth client id (Clerk Terraform output), stored on WebApp.Bff
+  - `CLERK_CLIENT_SECRET` — its secret (Clerk Terraform output), stored on WebApp.Bff
 
-The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. If a key is missing, the placeholder is left unchanged and the API would trust a literal `$(CLERK_AUTHORITY)`.
+The config pipeline replaces `$(VAR)` from App Configuration keys of the same name. The deployment fails when `CLERK_AUTHORITY`, `CLERK_AUDIENCE`, `CLERK_CLIENT_ID`, `CLERK_CLIENT_SECRET` or `PLATFORM_API_BASE_URL` is missing. Any other missing key leaves its placeholder unchanged, and the host would read the literal text.
 
 The [Clerk infrastructure module](../infra/clerk/README.md) creates these keys for Development and QA. Apply it before the next shared or platform config deploy. Staging and production files use the same placeholders for consistency. Those environments are not in the current config deploy matrix.
 
 Deploy shared config together with platform config. If WebApi is deployed with only `DocsClientId`, the Clerk section exists without `Authority` and `Audience`, and API startup fails.
 
-Clerk secret keys, publishable keys, OAuth client secrets, and local user-secrets values stay out of App Configuration and these JSON files.
+Clerk secret keys (`sk_`), publishable keys (`pk_`) and local user-secrets values stay out of App Configuration and these JSON files. The one OAuth client secret here is the BFF's, only as the `$(CLERK_CLIENT_SECRET)` placeholder, because the deployed host has no user-secrets store. The deployed value is readable by anyone who can read the store.
 
 ### Integration with Infrastructure
 
@@ -299,7 +326,7 @@ graph LR
 1. **MongoDB Module** outputs connection string → Stored as `MONGODB_MONGODB_CONNECTION_STRING`
 2. **Platform Configuration** references `$(MONGODB_MONGODB_CONNECTION_STRING)`
 3. **CI/CD Pipeline** replaces placeholder with actual connection string
-4. **Terraform** deploys `WebApi:MongoDbSettings:ConnectionString` to Azure App Configuration
+4. **Terraform** deploys the `WebApi` JSON document to Azure App Configuration
 5. **Platform API** reads configuration from Azure App Configuration at runtime
 
 ## 🛠️ Adding a New Component
