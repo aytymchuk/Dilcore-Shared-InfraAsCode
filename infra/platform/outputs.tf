@@ -43,26 +43,6 @@ output "ai_core_fqdn" {
   value       = azurerm_container_app.ai_core.ingress[0].fqdn
 }
 
-output "container_web_app_name" {
-  description = "The name of the web-app container app"
-  value       = azurerm_container_app.web_app.name
-}
-
-output "container_web_app_id" {
-  description = "The ID of the web-app container app"
-  value       = azurerm_container_app.web_app.id
-}
-
-output "web_app_base_url" {
-  description = "The base URL for the web-app"
-  value       = "https://${azurerm_container_app.web_app.ingress[0].fqdn}"
-}
-
-output "web_app_fqdn" {
-  description = "The FQDN for the web-app container app"
-  value       = azurerm_container_app.web_app.ingress[0].fqdn
-}
-
 output "container_web_spa_bff_name" {
   description = "The name of the web-spa-bff container app"
   value       = azurerm_container_app.web_spa_bff.name

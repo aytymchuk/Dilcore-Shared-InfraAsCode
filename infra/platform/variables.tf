@@ -65,7 +65,6 @@ locals {
 
   api_app_name         = lower(replace("${local.env_short}-${var.api_name}", "/[^a-z0-9-]/", ""))
   ai_core_app_name     = lower(replace("${local.env_short}-${var.ai_core_name}", "/[^a-z0-9-]/", ""))
-  web_app_app_name     = lower(replace("${local.env_short}-${var.web_app_name}", "/[^a-z0-9-]/", ""))
   web_spa_bff_app_name = lower(replace("${local.env_short}-${var.web_spa_bff_name}", "/[^a-z0-9-]/", ""))
 
   default_tags = {
@@ -97,12 +96,6 @@ variable "ai_core_name" {
   description = "The name of the AI Core application."
   type        = string
   default     = "ai-core"
-}
-
-variable "web_app_name" {
-  description = "The name of the Web App application."
-  type        = string
-  default     = "web-app"
 }
 
 variable "web_spa_bff_name" {
@@ -155,18 +148,6 @@ variable "ai_core_container_cpu" {
 
 variable "ai_core_container_memory" {
   description = "The amount of memory for the AI Core container (e.g., 1Gi, 2Gi)."
-  type        = string
-  default     = "1.0Gi"
-}
-
-variable "web_app_container_cpu" {
-  description = "The number of CPU cores for the Web App container."
-  type        = number
-  default     = 0.5
-}
-
-variable "web_app_container_memory" {
-  description = "The amount of memory for the Web App container (e.g., 1Gi, 2Gi)."
   type        = string
   default     = "1.0Gi"
 }

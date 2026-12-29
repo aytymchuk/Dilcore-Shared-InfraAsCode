@@ -16,9 +16,8 @@ run "names_follow_the_convention" {
     condition = [
       azurerm_container_app.api.name,
       azurerm_container_app.ai_core.name,
-      azurerm_container_app.web_app.name,
       azurerm_container_app.web_spa_bff.name,
-    ] == ["dev-api", "dev-ai-core", "dev-web-app", "dev-web-spa-bff"]
+    ] == ["dev-api", "dev-ai-core", "dev-web-spa-bff"]
     error_message = "Unexpected container app names."
   }
 
@@ -36,7 +35,6 @@ run "apps_only_read_the_environment_store" {
       for r in [
         azurerm_role_assignment.appconfig_access,
         azurerm_role_assignment.ai_core_appconfig_access,
-        azurerm_role_assignment.web_app_appconfig_access,
         azurerm_role_assignment.web_spa_bff_appconfig_access,
       ] : r.role_definition_name == "App Configuration Data Reader" && r.scope == var.app_config_id
     ])

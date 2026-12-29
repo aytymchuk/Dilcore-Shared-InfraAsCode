@@ -142,7 +142,7 @@ run "platform_development" {
   }
 
   assert {
-    condition     = toset(keys(azurerm_app_configuration_key.config)) == toset(["AIAgent", "WebApi", "WebApp", "WebApp.Bff"])
+    condition     = toset(keys(azurerm_app_configuration_key.config)) == toset(["AIAgent", "WebApi", "WebApp.Bff"])
     error_message = "Unexpected keys: ${join(", ", keys(azurerm_app_configuration_key.config))}"
   }
 
@@ -174,7 +174,7 @@ run "platform_qa" {
   }
 
   assert {
-    condition     = toset(keys(azurerm_app_configuration_key.config)) == toset(["AIAgent", "WebApi", "WebApp", "WebApp.Bff"])
+    condition     = toset(keys(azurerm_app_configuration_key.config)) == toset(["AIAgent", "WebApi", "WebApp.Bff"])
     error_message = "Unexpected keys: ${join(", ", keys(azurerm_app_configuration_key.config))}"
   }
 
