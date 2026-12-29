@@ -105,12 +105,6 @@ Use `$(VARIABLE_NAME)` syntax to reference values that will be replaced during d
       "ConnectionString": "$(MONGODB_MONGODB_CONNECTION_STRING)"
     },
     "AuthenticationSettings": {
-      "Auth0": {
-        "Domain": "$(AUTH0_API_DOMAIN)",
-        "ClientId": "$(AUTH0_API_DOC_CLIENT_ID)",
-        "ClientSecret": "$(AUTH0_API_DOC_CLIENT_SECRET)",
-        "Audience": "$(AUTH0_API_AUDIENCE)"
-      },
       "Clerk": {
         "Authority": "$(CLERK_AUTHORITY)",
         "Audience": "$(CLERK_AUDIENCE)",
@@ -197,8 +191,8 @@ The configuration system organizes settings into two main components:
 
 **Typical Settings:**
 - MongoDB connection strings
-- Auth0 authentication settings
-- Clerk API docs client id on WebApi
+- Clerk authority and audience on WebApi, WebApp.Bff and AIAgent
+- Clerk API docs client id on WebApi and AIAgent
 - Clerk client id and secret on WebApp.Bff
 - Platform API base URL (`ApiSettings:BaseUrl`) on WebApp.Bff
 - Orleans Grains storage account
@@ -219,12 +213,6 @@ The configuration system organizes settings into two main components:
       "StorageAccountName": "$(PLATFORM_GRAIN_STORAGE_ACCOUNT_NAME)"
     },
     "AuthenticationSettings": {
-      "Auth0": {
-        "Domain": "$(AUTH0_API_DOMAIN)",
-        "ClientId": "$(AUTH0_API_DOC_CLIENT_ID)",
-        "ClientSecret": "$(AUTH0_API_DOC_CLIENT_SECRET)",
-        "Audience": "$(AUTH0_API_AUDIENCE)"
-      },
       "Clerk": {
         "Authority": "$(CLERK_AUTHORITY)",
         "Audience": "$(CLERK_AUDIENCE)",
@@ -263,7 +251,7 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
 **Variable Naming Conventions:**
 - Infrastructure outputs: `{MODULE}_{RESOURCE}_{OUTPUT_NAME}`
   - Example: `MONGODB_MONGODB_CONNECTION_STRING`
-  - Example: `AUTH0_API_DOMAIN`
+  - Example: `CLERK_AUTHORITY`
   - Example: `PLATFORM_GRAIN_STORAGE_ACCOUNT_NAME`
   - `PLATFORM_API_BASE_URL` — the platform output `api_base_url`, used by WebApp.Bff
 - Shared settings: `SHARED_{SETTING_NAME}`
@@ -291,7 +279,7 @@ Configuration files reference infrastructure outputs through variable placeholde
 graph LR
     subgraph Infrastructure["Infrastructure Modules"]
         MongoDB[MongoDB Module]
-        Auth0[Auth0 Module]
+        Clerk[Clerk Module]
         Platform[Platform Module]
         Shared[Shared Module]
     end
@@ -310,7 +298,7 @@ graph LR
     end
     
     MongoDB -->|Connection String| Outputs
-    Auth0 -->|Domain, Client IDs| Outputs
+    Clerk -->|Authority, Client IDs| Outputs
     Platform -->|Storage Account| Outputs
     Shared -->|App Insights| Outputs
     

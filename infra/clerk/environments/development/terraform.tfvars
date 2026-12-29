@@ -13,4 +13,6 @@ api_doc_redirect_uris = [
   "https://dev.api.dilcore.com/api-doc/",
   "https://localhost:7191/api-doc",
   "https://localhost:7191/api-doc/",
+  "$(PLATFORM_AI_CORE_BASE_URL)/scalar",
+  "http://localhost:8080/scalar",
 ]

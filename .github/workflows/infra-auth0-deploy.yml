@@ -1,16 +1,8 @@
-name: Auth0 Infrastructure Deployment
+name: Auth0 Infrastructure Destroy
 
+# Auth0 is being removed (DLC-39). Run this by hand once, then delete infra/auth0 and this workflow.
+# There are deliberately no push or pull_request triggers: they would create the resources again.
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'infra/auth0/**'
-      - '!infra/auth0/tests/**'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'infra/auth0/**'
-      - '!infra/auth0/tests/**'
   workflow_dispatch:
 
 permissions:
@@ -20,11 +12,12 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy Auth0
+    name: Destroy Auth0
     uses: ./.github/workflows/infra-template.yml
     secrets: inherit
     with:
       componentName: "auth0"
+      destroy: true
       environments: |
         [
           { "environment": "Development", "region": "westeurope" },
