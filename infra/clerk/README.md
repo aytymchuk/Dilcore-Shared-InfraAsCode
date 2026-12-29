@@ -16,7 +16,7 @@ Each environment (Development, QA) has its own Clerk application and uses that a
 
 The JWT template and the OAuth applications are created new. Applications made by hand stay on the instance and are not managed. The two settings resources exist on every instance, so they are imported; destroying them keeps the settings.
 
-The audience defaults to `https://api.{environment}.dilcore.com`, the same pattern as the Auth0 API identifier. Development sets `api_audience` to `https://dev.api.dilcore.com/`. The audience is matched exactly, including the trailing slash.
+The audience defaults to `https://api.{environment}.dilcore.com`. Development sets `api_audience` to `https://dev.api.dilcore.com/`. The audience is matched exactly, including the trailing slash.
 
 Clerk returns the client secret only once, on create. The provider keeps it in the Terraform state, and the `client_secret` output publishes it from there. A client that is imported has no secret in state. Replacing the client creates a new secret and a new client ID.
 
@@ -94,7 +94,7 @@ clerk config pull --app <application_id> --instance dev --output infra/clerk/env
 
 ## Deployment
 
-The [infra-clerk-deploy.yml](../../.github/workflows/infra-clerk-deploy.yml) workflow plans on pull requests and applies on `main`. It needs the [Platform Infrastructure](../platform/README.md) to be deployed first, because the redirect URIs come from the `PLATFORM_*_BASE_URL` keys.
+The [infra-clerk-deploy.yml](../../.github/workflows/infra-clerk-deploy.yml) workflow plans on pull requests and applies on `main`. It needs the [Platform Infrastructure](../platform/README.md) to be deployed first, because the redirect URIs come from the `PLATFORM_*_BASE_URL` keys. The API docs client is used by the Platform API (`/api-doc/`) and by AI Core (`/scalar`).
 
 After an apply, run the **Shared Configuration Deployment** and **Platform Configuration Deployment** workflows, so the configuration picks up the values.
 

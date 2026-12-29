@@ -11,6 +11,11 @@ on:
         required: true
         type: string
         description: "JSON string defining the environments and regions (array of objects)"
+      destroy:
+        required: false
+        type: boolean
+        default: false
+        description: "Destroy the component's resources instead of creating or updating them"
 
 jobs:
   terraform:
@@ -177,6 +182,7 @@ jobs:
           fi
           
           terraform plan \
+            ${{ inputs.destroy && '-destroy' || '' }} \
             $TFVARS_ARG \
             -var "env_name=${{ matrix.environment }}" \
             -var "region=${{ matrix.region }}" \
