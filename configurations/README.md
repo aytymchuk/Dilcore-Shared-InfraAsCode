@@ -59,7 +59,6 @@ Each top-level property of an `appsettings.json` file becomes one App Configurat
 |-----|-------------|---------|
 | `Shared` | `shared/` | Every host, loaded first |
 | `WebApi` | `platform/` | Platform API |
-| `WebApp` | `platform/` | Blazor web app |
 | `WebApp.Bff` | `platform/` | Backend for frontend of the React app (Development and QA) |
 | `AIAgent` | `platform/` | AI agent |
 
@@ -201,7 +200,7 @@ The configuration system organizes settings into two main components:
 - Auth0 authentication settings
 - Clerk API docs client id on WebApi
 - Clerk client id and secret on WebApp.Bff
-- Platform API base URL (`ApiSettings:BaseUrl`) on WebApp and WebApp.Bff
+- Platform API base URL (`ApiSettings:BaseUrl`) on WebApp.Bff
 - Orleans Grains storage account
 - API-specific logging levels
 - Platform feature flags
@@ -266,7 +265,7 @@ The pipeline supports environment variable placeholders using the `$(VARIABLE_NA
   - Example: `MONGODB_MONGODB_CONNECTION_STRING`
   - Example: `AUTH0_API_DOMAIN`
   - Example: `PLATFORM_GRAIN_STORAGE_ACCOUNT_NAME`
-  - `PLATFORM_API_BASE_URL` — the platform output `api_base_url`, used by WebApp and WebApp.Bff
+  - `PLATFORM_API_BASE_URL` — the platform output `api_base_url`, used by WebApp.Bff
 - Shared settings: `SHARED_{SETTING_NAME}`
   - Example: `SHARED_APPLICATION_INSIGHTS_CONNECTION_STRING`
 - Clerk settings:

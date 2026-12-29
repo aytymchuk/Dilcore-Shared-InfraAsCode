@@ -48,11 +48,11 @@ graph TD
 
 The React app (`WebApp.Spa`) and its backend for frontend (`WebApp.Bff`) from [Dilcore-Platform](https://github.com/aytymchuk/Dilcore-Platform) ship as one image. `src/Web/WebApp.Bff/Dockerfile` puts the built SPA into the BFF, which serves both from the same address on port `8080` and reports health on `/health`.
 
-It runs as the `web-spa-bff` Container App (`dev-web-spa-bff`, `qa-web-spa-bff`). It uses the same platform resource group and the same shared Container App Environment as the existing apps. The Blazor `web-app` is left unchanged.
+It runs as the `web-spa-bff` Container App (`dev-web-spa-bff`, `qa-web-spa-bff`). It uses the same platform resource group and the same shared Container App Environment as the existing apps.
 
 ### Deploying
 
-This repository only creates the Container App, the same way it creates the API and the Blazor web app. The image is built and deployed from Dilcore-Platform.
+This repository only creates the Container App, the same way it creates the API. The image is built and deployed from Dilcore-Platform.
 
 1. Apply this module for the environment. A push to `main` under `infra/platform/**` does this. The first revision runs a placeholder image until the application is deployed. The apply writes `PLATFORM_RESOURCE_GROUP` and `PLATFORM_CONTAINER_WEB_SPA_BFF_NAME`.
 2. Publish configuration after the [Clerk module](../clerk/README.md) is applied: run the Shared Configuration Deployment, then the Platform Configuration Deployment. See [Configuration deployment](#configuration-deployment).
@@ -70,7 +70,7 @@ Apply this module before the first application deployment. Until `PLATFORM_CONTA
 | `SHARED_CONTAINER_APP_ENV_ID`, `SHARED_APP_CONFIGURATION_ENDPOINT`, `SHARED_APP_CONFIGURATION_ID` | App Configuration keys, labelled with the environment, that this module reads |
 | Terraform state storage account | The backend used by every module |
 | GitHub environments `Development` and `QA` in this repository | Hold the secrets below |
-| GitHub environments `Development` and `QA` in Dilcore-Platform | Already used by the API and web app deployments. The BFF deployment uses the same secrets |
+| GitHub environments `Development` and `QA` in Dilcore-Platform | Already used by the API deployments. The BFF deployment uses the same secrets |
 
 #### GitHub environment secrets
 
